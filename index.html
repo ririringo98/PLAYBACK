@@ -848,16 +848,16 @@
       if (lang === 'en') {
         return [
           `screenshots/en-${n}.jpg`,
-          `screenshots/en-${n}.png`,
+          `screenshots/en-${n}.PNG`,
           `screenshots/en-${n}.jpeg`,
           `screenshots/en-${n}.webp`,
           `screenshots/zh-${n}.jpg`,
-          `screenshots/zh-${n}.png`,
+          `screenshots/zh-${n}.PNG`,
         ];
       }
       return [
         `screenshots/zh-${n}.jpg`,
-        `screenshots/zh-${n}.png`,
+        `screenshots/zh-${n}.PNG`,
         `screenshots/zh-${n}.jpeg`,
         `screenshots/zh-${n}.webp`,
       ];
@@ -886,8 +886,8 @@
           codeEl.textContent = shotMeta.code;
           pathEl.textContent =
             state.lang === 'en'
-              ? `screenshots/en-${n}.jpg (.png)`
-              : `screenshots/zh-${n}.jpg (.png)`;
+              ? `screenshots/en-${n}.jpg (.PNG)`
+              : `screenshots/zh-${n}.jpg (.PNG)`;
           placeholderEl.classList.remove('hidden');
           return;
         }
