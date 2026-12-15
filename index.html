@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLAYBACK — 私人生活档案与记忆放映</title>
+  <meta name="description" content="PLAYBACK 以个人生活中的事件、文字和想法为核心。纯本地、零上传、无压力的个人生活档案与每日状态记录工具。" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
+      --brand-red: #E32636;
+
+      --good-solid: #20A765;
+      --good-soft: #EAF7F0;
+      --good-border: #BCE5CF;
+      --good-text: #147A47;
+
+      --neutral-solid: #E8B52B;
+      --neutral-soft: #FCF5DF;
+      --neutral-border: #F3DF9E;
+      --neutral-text: #9C7108;
+
+      --bad-solid: #E32636;
+      --bad-soft: #FDECEC;
+      --bad-border: #F8C4C9;
+      --bad-text: #B91C28;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      background-color: #FFFFFF;
+      color: #18181B;
+    }
+
+    .font-mono-dv {
+      font-family: var(--mono);
+    }
+
+    /* PLAYBACK 2.2s 硬件 LED 慢呼吸动画 */
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.28; transform: scale(0.88); }
+    }
+    .led-breath {
+      animation: ledPulse 2.2s ease-in-out infinite;
+    }
+
+    /* 极浅取景框四角标线 */
+    .vf-corner {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+    }
+
+    /* 实机外壳阴影与玻璃质感 */
+    .device-shell {
+      box-shadow:
+        0 26px 60px -18px rgba(17, 17, 17, 0.18),
+        0 4px 14px -4px rgba(17, 17, 17, 0.08),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    /* 原生 <details> 手风琴去默认三角 + 顺滑旋转 "+" 为 "×" */
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+    details summary {
+      list-style: none;
+    }
+    details .faq-plus {
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    details[open] .faq-plus {
+      transform: rotate(45deg);
+      color: #111111;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#18181B] selection:bg-[#111111] selection:text-white overflow-x-hidden">
+
+  <!-- ==================== 顶部极简硬件导航栏 ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-[#EFEFF1]">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+        <span class="text-[14px] font-extrabold tracking-[0.22em] text-[#111111]">PLAYBACK</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full border border-[#EAECEF] bg-[#F6F7F8] font-mono-dv text-[10px] font-bold tracking-[0.08em] text-[#52525B]">
+          <span class="w-[6px] h-[6px] rounded-full bg-[#E32636] led-breath"></span>
+          PLAYING
+        </span>
+      </a>
+
+      <div class="flex items-center gap-2.5 sm:gap-5">
+        <nav class="hidden md:flex items-center gap-6 text-[13px] font-medium text-[#52525B]">
+          <a href="#showcase" class="hover:text-[#111111] transition-colors" data-i18n="navInterfaces">界面</a>
+          <a href="#transfer" class="hover:text-[#111111] transition-colors" data-i18n="navTransfer">母带转录</a>
+          <a href="#privacy" class="hover:text-[#111111] transition-colors" data-i18n="navPrivacy">隐私</a>
+          <a href="#support" class="hover:text-[#111111] transition-colors" data-i18n="navSupport">支持</a>
+        </nav>
+
+        <a
+          href="https://apps.apple.com/app/id6843621203"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] hover:opacity-85 text-white text-[12px] font-semibold transition-opacity"
+        >
+          <svg class="w-3.5 h-3.5 fill-current -mt-[1px]" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-1.15 1.85-.99 2.97 1.07.08 2.15-.53 2.81-1.34z"/>
+          </svg>
+          <span>App Store</span>
+        </a>
+
+        <button
+          id="lang-toggle"
+          type="button"
+          class="font-mono-dv text-[11px] font-bold text-[#52525B] bg-[#F6F7F8] border border-[#EAECEF] hover:border-[#111111] hover:text-[#111111] rounded-full px-3 py-1.5 transition-colors cursor-pointer"
+          aria-label="Toggle language"
+        >
+          EN
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-5xl mx-auto px-5 sm:px-8">
+
+    <!-- ==================== 1. 首屏宣言、下载入口与极简规格条 ==================== -->
+    <section class="pt-12 pb-12 sm:pt-20 sm:pb-16 border-b border-[#EFEFF1]">
+      <div class="max-w-3xl">
+        <div class="flex flex-wrap items-center gap-2.5 mb-5">
+          <span class="font-mono-dv text-[11px] font-bold tracking-[0.14em] text-[#E32636]">
+            PERSONAL LIFE ARCHIVE
+          </span>
+          <span class="text-[#D4D4D8]">/</span>
+          <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#52525B]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#20A765]"></span>
+            <span data-i18n="liveBadge">iOS v1.0 · 现已上线 App Store</span>
+          </span>
+        </div>
+
+        <h1 class="text-[32px] sm:text-[44px] leading-[1.18] font-extrabold tracking-[-0.025em] text-[#111111] mb-4" data-i18n="heroTitle">
+          回放你自己的生活。
+        </h1>
+
+        <p class="text-[16px] sm:text-[17.5px] leading-[1.8] text-[#18181B] font-medium mb-5" data-i18n="heroLead">
+          留一片没有压力的离线角落——想写什么都行，只留一张照片也行，不写也行。
+        </p>
+
+        <p class="pl-4 border-l-2 border-[#EAECEF] text-[14.5px] sm:text-[15px] leading-[1.8] text-[#52525B] mb-8" data-i18n="heroManifesto">
+          PLAYBACK 以个人生活中的事件、文字和想法为核心。影像是事件的补充，而非产品的主体。关键词负责建立事件之间的联系，让用户能够从时间、主题和内容重新发现自己的生活。
+        </p>
+
+        <!-- 主下载 CTA -->
+        <div class="mb-7">
+          <a
+            href="https://apps.apple.com/app/id6843621203"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#111111] hover:opacity-85 active:scale-[0.99] text-white text-[14.5px] font-semibold shadow-sm transition"
+          >
+            <svg class="w-4 h-4 fill-current -mt-[2px]" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-1.15 1.85-.99 2.97 1.07.08 2.15-.53 2.81-1.34z"/>
+            </svg>
+            <span data-i18n="ctaDownload">前往 App Store 免费下载</span>
+          </a>
+          <p class="mt-2.5 text-[12.5px] text-[#71717A]" data-i18n="ctaSubtext">
+            免费下载 · 无广告无订阅 · 现已上线中国大陆及全球 App Store
+          </p>
+        </div>
+
+        <!-- 极简单行硬件规格线 -->
+        <div class="font-mono-dv text-[11px] font-semibold tracking-[0.08em] text-[#71717A]">
+          100% LOCAL &nbsp;/&nbsp; NO ACCOUNT &nbsp;/&nbsp; NO CLOUD AI &nbsp;/&nbsp; NO STREAKS
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 真机实拍展示台（6 张真实 iPhone 截图） ==================== -->
+    <section id="showcase" class="py-14 sm:py-18 border-b border-[#EFEFF1] scroll-mt-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+        <div>
+          <div class="font-mono-dv text-[11px] font-bold tracking-[0.14em] text-[#71717A] mb-1.5">
+            01–06 / REAL SCREENSHOTS
+          </div>
+          <h2 class="text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] text-[#111111]" data-i18n="showcaseTitle">
+            真机实拍，一套安静的生活回放秩序
+          </h2>
+        </div>
+        <p class="text-[12.5px] text-[#71717A]" data-i18n="showcaseHint">
+          点按卡片或左右滑动切换，点击屏幕可放大查看
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <!-- 左侧：6 个紧凑型界面切换卡 -->
+        <div class="lg:col-span-6 space-y-2" id="shot-cards-list">
+          <button type="button" onclick="selectShot(1)" id="shot-card-1" class="shot-card w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="shot-code font-mono-dv text-[10.5px] font-bold tracking-[0.1em]">01 / DAY</span>
+            </div>
+            <div class="text-[15px] font-bold text-[#111111] mb-0.5" data-i18n="s1Title">单日 · 两步定格与轻记录</div>
+            <p class="text-[13px] leading-[1.6] text-[#52525B]" data-i18n="s1Desc">
+              两步锁定今日底色（好 / 中 / 坏），支持纯文字、纯影像或图文记录，无打卡压力。
+            </p>
+          </button>
+
+          <button type="button" onclick="selectShot(2)" id="shot-card-2" class="shot-card w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="shot-code font-mono-dv text-[10.5px] font-bold tracking-[0.1em]">02 / PLAY</span>
+            </div>
+            <div class="text-[15px] font-bold text-[#111111] mb-0.5" data-i18n="s2Title">DV 放映 · 纯黑沉浸式回放</div>
+            <p class="text-[13px] leading-[1.6] text-[#52525B]" data-i18n="s2Desc">
+              轻点红色播放键切入纯黑 DV 取景器，伴随复古时间码自动连播一卷记忆。
+            </p>
+          </button>
+
+          <button type="button" onclick="selectShot(3)" id="shot-card-3" class="shot-card w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="shot-code font-mono-dv text-[10.5px] font-bold tracking-[0.1em]">03 / TIMELINE</span>
+            </div>
+            <div class="text-[15px] font-bold text-[#111111] mb-0.5" data-i18n="s3Title">时间轴 · W / M / T 推拉视角</div>
+            <p class="text-[13px] leading-[1.6] text-[#52525B]" data-i18n="s3Desc">
+              一条事件只占一个时间位置，在季度、月度与单条三档间自由变焦与离线检索。
+            </p>
+          </button>
+
+          <button type="button" onclick="selectShot(4)" id="shot-card-4" class="shot-card w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="shot-code font-mono-dv text-[10.5px] font-bold tracking-[0.1em]">04 / YEAR</span>
+            </div>
+            <div class="text-[15px] font-bold text-[#111111] mb-0.5" data-i18n="s4Title">年度 · 365 天气候网格</div>
+            <p class="text-[13px] leading-[1.6] text-[#52525B]" data-i18n="s4Desc">
+              一屏俯瞰整年 365 格色温与 12 个月分布，不打分、不催促，只呈现实感。
+            </p>
+          </button>
+
+          <button type="button" onclick="selectShot(5)" id="shot-card-5" class="shot-card w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="shot-code font-mono-dv text-[10.5px] font-bold tracking-[0.1em]">05 / KEYWORDS</span>
+            </div>
+            <div class="text-[15px] font-bold text-[#111111] mb-0.5" data-i18n="s5Title">关键词 · 12 个月脉搏与线索</div>
+            <p class="text-[13px] leading-[1.6] text-[#52525B]" data-i18n="s5Desc">
+              纯本机离线分词与线索发现，把反复提及的主题串成 12 个月红脉搏，零云端 AI。
+            </p>
+          </button>
+
+          <button type="button" onclick="selectShot(6)" id="shot-card-6" class="shot-card w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="shot-code font-mono-dv text-[10.5px] font-bold tracking-[0.1em]">06 / WIDGET</span>
+            </div>
+            <div class="text-[15px] font-bold text-[#111111] mb-0.5" data-i18n="s6Title">桌面小组件 · 4×2 交互记录</div>
+            <p class="text-[13px] leading-[1.6] text-[#52525B]" data-i18n="s6Desc">
+              无需打开 App，在 iPhone 桌面两步定格今日状态，跨零点自动切换到新的一天。
+            </p>
+          </button>
+        </div>
+
+        <!-- 右侧：真实 iPhone 截图展示台（粘性跟随） -->
+        <div class="lg:col-span-6 flex flex-col items-center lg:sticky lg:top-24">
+          <div class="relative w-full max-w-[380px] py-6 px-5 rounded-[28px] bg-[#F6F7F8] border border-[#EAECEF] flex flex-col items-center">
+            <span class="vf-corner top-3.5 left-3.5 border-t border-l border-[#D4D4D8]"></span>
+            <span class="vf-corner top-3.5 right-3.5 border-t border-r border-[#D4D4D8]"></span>
+            <span class="vf-corner bottom-3.5 left-3.5 border-b border-l border-[#D4D4D8]"></span>
+            <span class="vf-corner bottom-3.5 right-3.5 border-b border-r border-[#D4D4D8]"></span>
+
+            <div
+              id="phone-frame"
+              class="device-shell relative w-[274px] sm:w-[292px] aspect-[1206/2622] rounded-[44px] bg-[#141416] p-[9px] select-none"
+            >
+              <div
+                id="phone-screen"
+                onclick="openLightbox()"
+                class="w-full h-full rounded-[35px] overflow-hidden bg-[#0A0A0B] relative cursor-zoom-in"
+              >
+                <img
+                  id="shot-image"
+                  src=""
+                  alt="PLAYBACK iOS Screenshot"
+                  class="w-full h-full object-cover transition-opacity duration-200 opacity-0"
+                  draggable="false"
+                />
+
+                <!-- 暗色取景器占位层（绝不出现浏览器裂图图标） -->
+                <div
+                  id="shot-placeholder"
+                  class="hidden absolute inset-0 bg-[#0D0D0F] text-white flex flex-col items-center justify-center p-6 text-center"
+                >
+                  <span class="vf-corner top-5 left-5 border-t border-l border-white/25"></span>
+                  <span class="vf-corner top-5 right-5 border-t border-r border-white/25"></span>
+                  <span class="vf-corner bottom-5 left-5 border-b border-l border-white/25"></span>
+                  <span class="vf-corner bottom-5 right-5 border-b border-r border-white/25"></span>
+
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/10 mb-5">
+                    <span class="w-[5px] h-[5px] rounded-full bg-[#E32636] led-breath"></span>
+                    <span class="font-mono-dv text-[9.5px] font-bold tracking-[0.12em] text-white/85">STANDBY</span>
+                  </div>
+
+                  <div id="placeholder-code" class="font-mono-dv text-[14px] font-bold tracking-[0.14em] text-white mb-2">
+                    01 / DAY
+                  </div>
+                  <p class="text-[12px] text-white/55 mb-4 leading-relaxed" data-i18n="placeholderHint">
+                    上传真机截图至仓库即可自动显示
+                  </p>
+                  <div
+                    id="placeholder-path"
+                    class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/10 font-mono-dv text-[10.5px] text-white/80 break-all"
+                  >
+                    screenshots/zh-1.jpg
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 底部翻页控制栏 -->
+            <div class="mt-5 w-full max-w-[292px] flex items-center justify-between">
+              <button
+                type="button"
+                onclick="stepShot(-1)"
+                class="w-9 h-9 rounded-full bg-white border border-[#EAECEF] hover:border-[#111111] text-[#111111] flex items-center justify-center text-[18px] leading-none transition cursor-pointer"
+                aria-label="Previous screenshot"
+              >
+                ‹
+              </button>
+
+              <div class="flex flex-col items-center gap-2">
+                <span id="shot-counter" class="font-mono-dv text-[11px] font-bold tracking-[0.12em] text-[#52525B]">
+                  01 / 06
+                </span>
+                <div id="shot-dots" class="flex items-center gap-1.5"></div>
+              </div>
+
+              <button
+                type="button"
+                onclick="stepShot(1)"
+                class="w-9 h-9 rounded-full bg-white border border-[#EAECEF] hover:border-[#111111] text-[#111111] flex items-center justify-center text-[18px] leading-none transition cursor-pointer"
+                aria-label="Next screenshot"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 设计注脚：关于「中」 ==================== -->
+    <section id="about-neutral" class="py-12 sm:py-16 border-b border-[#EFEFF1] scroll-mt-16">
+      <div class="relative rounded-2xl bg-[#F6F7F8] border border-[#EAECEF] p-6 sm:p-9">
+        <span class="vf-corner top-4 left-4 border-t border-l border-[#D4D4D8]"></span>
+        <span class="vf-corner top-4 right-4 border-t border-r border-[#D4D4D8]"></span>
+        <span class="vf-corner bottom-4 left-4 border-b border-l border-[#D4D4D8]"></span>
+        <span class="vf-corner bottom-4 right-4 border-b border-r border-[#D4D4D8]"></span>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#E32636]"></span>
+            <span class="font-mono-dv text-[11px] font-bold tracking-[0.14em] text-[#52525B]" data-i18n="neutralKicker">
+              EDITORIAL NOTE · 关于「中」
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[12px] font-semibold border" style="background: var(--good-soft); border-color: var(--good-border); color: var(--good-text);">
+              <span class="w-1.5 h-1.5 rounded-full" style="background: var(--good-solid);"></span>
+              <span data-i18n="moodGood">好</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[12px] font-bold border shadow-sm" style="background: var(--neutral-soft); border-color: var(--neutral-border); color: var(--neutral-text);">
+              <span class="w-1.5 h-1.5 rounded-full" style="background: var(--neutral-solid);"></span>
+              <span data-i18n="moodNeutral">中</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[12px] font-semibold border" style="background: var(--bad-soft); border-color: var(--bad-border); color: var(--bad-text);">
+              <span class="w-1.5 h-1.5 rounded-full" style="background: var(--bad-solid);"></span>
+              <span data-i18n="moodBad">坏</span>
+            </span>
+          </div>
+        </div>
+
+        <blockquote class="text-[18px] sm:text-[22px] leading-[1.7] font-semibold tracking-[-0.01em] text-[#111111] max-w-3xl" data-i18n="neutralQuote">
+          「中」不是坏一点的好，也不是好一点的坏，它就是它自己。随你怎么理解——可以是中等，可以是进行中，可以念作 zhòng，也可以念作 zhóng。
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- ==================== 4. TRANSFER · 母带转录（接入 ./import.html） ==================== -->
+    <section id="transfer" class="py-12 sm:py-16 border-b border-[#EFEFF1] scroll-mt-16">
+      <div class="rounded-2xl border border-[#EAECEF] bg-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div class="max-w-xl">
+          <div class="flex flex-wrap items-center gap-2.5 mb-2.5">
+            <span class="inline-flex items-center gap-1.5 font-mono-dv text-[11px] font-bold tracking-[0.12em] text-[#111111]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#E32636]"></span>
+              <span data-i18n="transferKicker">TRANSFER · 母带转录</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-md bg-[#F6F7F8] border border-[#EAECEF] font-mono-dv text-[10px] font-semibold tracking-[0.06em] text-[#71717A]">
+              BROWSER OFFLINE
+            </span>
+          </div>
+
+          <h2 class="text-[18px] sm:text-[20px] font-extrabold tracking-[-0.015em] text-[#111111] mb-2" data-i18n="transferTitle">
+            把散落在别处的旧记录，转录成 PLAYBACK 母带
+          </h2>
+          <p class="text-[13.5px] leading-[1.7] text-[#52525B]" data-i18n="transferDesc">
+            纯本地浏览器离线转换，零上传。目前支持将微博等外部备份打包为标准母带，传回 iPhone 即可通过「装入母带」无缝合并进你的时间轴。
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:items-end gap-2 shrink-0">
+          <a
+            href="./import.html"
+            class="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full bg-[#111111] hover:opacity-85 text-white text-[13px] font-semibold transition"
+            data-i18n="transferCta"
+          >
+            打开母带转录台 ↗
+          </a>
+          <span class="font-mono-dv text-[10.5px] tracking-[0.06em] text-[#71717A] sm:pr-1" data-i18n="transferNote">
+            建议电脑浏览器打开
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 隐私政策（Apple App Store 合规 · 轻盈排版） ==================== -->
+    <section id="privacy" class="py-12 sm:py-16 border-b border-[#EFEFF1] scroll-mt-16">
+      <div class="flex flex-wrap items-baseline justify-between gap-3 mb-7">
+        <div>
+          <div class="font-mono-dv text-[11px] font-bold tracking-[0.14em] text-[#71717A] mb-1.5">
+            PRIVACY POLICY
+          </div>
+          <h2 class="text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] text-[#111111]" data-i18n="privacyTitle">
+            隐私政策
+          </h2>
+        </div>
+        <span class="font-mono-dv text-[11.5px] text-[#71717A]" data-i18n="privacyUpdated">
+          生效日期：2026 年 12 月 6 日
+        </span>
+      </div>
+
+      <!-- 黑色高对比核心承诺卡 -->
+      <div class="rounded-2xl bg-[#111111] text-white p-5 sm:p-6 mb-8">
+        <div class="flex items-center gap-2.5 text-[14.5px] font-bold mb-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#E32636] shrink-0"></span>
+          <span data-i18n="privacyBannerTitle">不收集任何数据（Data Not Collected）· 你的记忆永远只属于你的设备。</span>
+        </div>
+        <p class="text-[13.5px] leading-[1.75] text-white/75" data-i18n="privacyBannerBody">
+          PLAYBACK 是一款 100% 本地离线运行的 iOS 应用。无云端服务器、无需账号、无第三方统计/广告 SDK，绝不收集、上传或共享你的任何个人数据。
+        </p>
+      </div>
+
+      <!-- 轻盈 2 列细线排版（保留全部 6 项 Apple 合规条款） -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-7">
+        <div class="border-t border-[#EFEFF1] pt-4">
+          <h3 class="text-[14px] font-bold text-[#111111] mb-1.5" data-i18n="p1Title">1. 纯本地存储与桌面小组件</h3>
+          <p class="text-[13px] leading-[1.75] text-[#52525B]" data-i18n="p1Body">
+            每日状态、事件正文、影像、关键词及偏好设置均仅存于设备本地沙盒。4×2 桌面小组件仅通过 iOS 本地 App Group 容器与主应用同步，全程不经网络。
+          </p>
+        </div>
+
+        <div class="border-t border-[#EFEFF1] pt-4">
+          <h3 class="text-[14px] font-bold text-[#111111] mb-1.5" data-i18n="p2Title">2. 零数据收集与零第三方追踪</h3>
+          <p class="text-[13px] leading-[1.75] text-[#52525B]" data-i18n="p2Body">
+            不收集个人身份信息、设备标识符、位置或使用遥测数据，且不包含任何第三方广告、行为统计或崩溃上报 SDK。
+          </p>
+        </div>
+
+        <div class="border-t border-[#EFEFF1] pt-4">
+          <h3 class="text-[14px] font-bold text-[#111111] mb-1.5" data-i18n="p3Title">3. 纯离线计算（无云端 AI 服务）</h3>
+          <p class="text-[13px] leading-[1.75] text-[#52525B]" data-i18n="p3Body">
+            关键词联想、离线词典分词与线索发现均 100% 在本机完成。不提供云端 AI 生成或合成服务，绝不向外发送你的日记正文。
+          </p>
+        </div>
+
+        <div class="border-t border-[#EFEFF1] pt-4">
+          <h3 class="text-[14px] font-bold text-[#111111] mb-1.5" data-i18n="p4Title">4. 系统权限说明</h3>
+          <p class="text-[13px] leading-[1.75] text-[#52525B]" data-i18n="p4Body">
+            相册权限（Photo Library）仅在你主动为事件选图时触发，仅读取所选照片并保存压缩副本至本机沙盒，绝不在后台扫描或上传相册。
+          </p>
+        </div>
+
+        <div class="border-t border-[#EFEFF1] pt-4">
+          <h3 class="text-[14px] font-bold text-[#111111] mb-1.5" data-i18n="p5Title">5. 数据导出、备份与彻底删除</h3>
+          <p class="text-[13px] leading-[1.75] text-[#52525B]" data-i18n="p5Body">
+            随时可通过「封存母带 / 导出场记」导出完整备份或 Markdown。卸载 App 时 iOS 会清除本机沙盒数据，开发者不保留任何副本。
+          </p>
+        </div>
+
+        <div class="border-t border-[#EFEFF1] pt-4">
+          <h3 class="text-[14px] font-bold text-[#111111] mb-1.5" data-i18n="p6Title">6. 政策更新与联系</h3>
+          <p class="text-[13px] leading-[1.75] text-[#52525B]" data-i18n="p6Body">
+            如政策有更新将在此页公布最新生效日期。若有隐私相关疑问，请发邮件至 playback.app@outlook.com 联系开发者。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 技术支持、折叠 FAQ 与统一联系卡 ==================== -->
+    <section id="support" class="py-12 sm:py-16 border-b border-[#EFEFF1] scroll-mt-16">
+      <div class="mb-7">
+        <div class="font-mono-dv text-[11px] font-bold tracking-[0.14em] text-[#71717A] mb-1.5">
+          SUPPORT &amp; FAQ
+        </div>
+        <h2 class="text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] text-[#111111]" data-i18n="supportTitle">
+          技术支持与常见问题
+        </h2>
+      </div>
+
+      <!-- 极简细线原生折叠问答 -->
+      <div class="border-t border-[#EFEFF1] divide-y divide-[#EFEFF1] mb-8">
+        <details class="group py-4">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer select-none">
+            <span class="text-[14.5px] font-semibold text-[#111111]" data-i18n="q1">换手机或卸载重装前，如何完整备份与恢复我的记录？</span>
+            <span class="faq-plus font-mono-dv text-[18px] leading-none text-[#71717A] shrink-0">+</span>
+          </summary>
+          <p class="mt-2.5 pr-6 text-[13.5px] leading-[1.75] text-[#52525B]" data-i18n="a1">
+            由于 PLAYBACK 坚持纯本地存储，更换设备或卸载前请轻点右上角「● PLAYING → 偏好设置 → 封存母带」，将标准母带文件保存到 iCloud 云盘或电脑。在新设备上使用「装入母带」即可合并恢复全部事件、状态、影像与关键词（不会覆盖新机已有记录）。
+          </p>
+        </details>
+
+        <details class="group py-4">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer select-none">
+            <span class="text-[14.5px] font-semibold text-[#111111]" data-i18n="q2">为什么每日状态需要轻点两下，且锁定后无法修改？</span>
+            <span class="faq-plus font-mono-dv text-[18px] leading-none text-[#71717A] shrink-0">+</span>
+          </summary>
+          <p class="mt-2.5 pr-6 text-[13.5px] leading-[1.75] text-[#52525B]" data-i18n="a2">
+            两步轻点用于避免误触；锁定后不可更改，是希望替你忠实留存那一天最真实的当下底色，减少事后反复纠结与修饰。当天随时可以继续新增多条事件文字与照片。
+          </p>
+        </details>
+
+        <details class="group py-4">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer select-none">
+            <span class="text-[14.5px] font-semibold text-[#111111]" data-i18n="q3">4×2 桌面小组件记录后如何同步？跨零点会怎样变化？</span>
+            <span class="faq-plus font-mono-dv text-[18px] leading-none text-[#71717A] shrink-0">+</span>
+          </summary>
+          <p class="mt-2.5 pr-6 text-[13.5px] leading-[1.75] text-[#52525B]" data-i18n="a3">
+            在小组件上两步确认今日状态后，数据会立即写入本机共享容器，下次打开主 App 自动同步。每日本地零点（00:00）一过，小组件自动切换到新的一天；未记录的昨天不会被自动填充。
+          </p>
+        </details>
+
+        <details class="group py-4">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer select-none">
+            <span class="text-[14.5px] font-semibold text-[#111111]" data-i18n="q4">卸载 App 后还能找回未备份的数据吗？</span>
+            <span class="faq-plus font-mono-dv text-[18px] leading-none text-[#71717A] shrink-0">+</span>
+          </summary>
+          <p class="mt-2.5 pr-6 text-[13.5px] leading-[1.75] text-[#52525B]" data-i18n="a4">
+            无法找回。因为我们不设云端服务器，也没有你的任何数据副本。建议养成定期「封存母带」或「导出场记（Markdown）」的习惯，把长期记忆稳妥留在自己手里。
+          </p>
+        </details>
+      </div>
+
+      <!-- 统一极简联系与 Android 候补卡 -->
+      <div class="rounded-2xl border border-[#EAECEF] bg-[#F6F7F8] overflow-hidden">
+        <div class="p-5 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-[15px] font-bold text-[#111111] mb-1" data-i18n="contactLabel">
+              需要帮助、Bug 反馈或使用建议？
+            </div>
+            <p class="text-[13px] text-[#71717A]" data-i18n="contactSub">
+              由独立开发者亲自维护，通常在 24–48 小时内回复。
+            </p>
+            <div class="mt-1.5 font-mono-dv text-[12.5px] font-bold text-[#111111]">
+              playback.app@outlook.com
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onclick="copySupportEmail()"
+              id="copy-email-btn"
+              class="px-4 py-2 rounded-full bg-[#F6F7F8] border border-[#EAECEF] hover:border-[#111111] text-[12.5px] font-semibold text-[#18181B] transition cursor-pointer"
+              data-i18n="copyEmailBtn"
+            >
+              复制邮箱
+            </button>
+            <a
+              href="mailto:playback.app@outlook.com?subject=PLAYBACK%20Support"
+              class="px-4 py-2 rounded-full bg-[#111111] hover:opacity-85 text-[12.5px] font-semibold text-white transition"
+              data-i18n="sendEmailBtn"
+            >
+              发送邮件
+            </a>
+          </div>
+        </div>
+
+        <div class="px-5 sm:px-6 py-4 border-t border-[#EAECEF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="font-mono-dv text-[10px] font-bold tracking-[0.12em] text-[#71717A]">ANDROID WAITLIST</span>
+            <span class="text-[13px] text-[#52525B]" data-i18n="androidText">
+              目前仅支持 iOS，需要 Android 版本可留一封空邮件登记。
+            </span>
+          </div>
+          <a
+            href="mailto:playback.app@outlook.com?subject=PLAYBACK%20Android%20Waitlist&body=Hi%2C%20please%20notify%20me%20when%20PLAYBACK%20launches%20on%20Android."
+            class="shrink-0 self-start sm:self-center text-[12.5px] font-semibold text-[#111111] underline underline-offset-4 hover:opacity-70 transition"
+            data-i18n="androidBtn"
+          >
+            邮件登记候补 →
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 7. 页脚（12 月阶梯红脉搏收尾） ==================== -->
+  <footer class="py-12 px-5 text-center">
+    <div class="inline-flex items-center gap-1.5 mb-4" aria-hidden="true">
+      <span class="w-4 h-1.5 rounded-full bg-[#EFEFF1]"></span>
+      <span class="w-4 h-1.5 rounded-full bg-[#E32636]/30"></span>
+      <span class="w-4 h-1.5 rounded-full bg-[#EFEFF1]"></span>
+      <span class="w-4 h-1.5 rounded-full bg-[#E32636]/60"></span>
+      <span class="w-4 h-1.5 rounded-full bg-[#EFEFF1]"></span>
+      <span class="w-4 h-1.5 rounded-full bg-[#E32636]/30"></span>
+      <span class="w-4 h-1.5 rounded-full bg-[#E32636]/60"></span>
+      <span class="w-4 h-1.5 rounded-full bg-[#EFEFF1]"></span>
+      <span class="w-4 h-1.5 rounded-full bg-[#E32636]/30"></span>
+      <span class="w-4 h-1.5 rounded-full bg-[#E32636]/60"></span>
+      <span class="w-4 h-1.5 rounded-full bg-[#E32636]"></span>
+      <span class="w-4 h-1.5 rounded-full bg-[#E32636]"></span>
+    </div>
+    <p class="text-[12.5px] text-[#71717A] mb-2" data-i18n="footerNote">
+      所有事件仅保存于本机，不上传云端
+    </p>
+    <div class="flex items-center justify-center gap-2 text-[12px] text-[#71717A] mb-2">
+      <a href="https://apps.apple.com/app/id6843621203" target="_blank" rel="noopener noreferrer" class="hover:text-[#111111] transition-colors">App Store</a>
+      <span class="text-[#D4D4D8]">·</span>
+      <a href="./import.html" class="hover:text-[#111111] transition-colors" data-i18n="footerTransfer">母带转录</a>
+      <span class="text-[#D4D4D8]">·</span>
+      <a href="#privacy" class="hover:text-[#111111] transition-colors" data-i18n="footerPrivacy">隐私政策</a>
+    </div>
+    <p class="font-mono-dv text-[11px] tracking-[0.1em] text-[#A1A1AA]">
+      © 2026 PLAYBACK · v1.0 · iOS
+    </p>
+  </footer>
+
+  <!-- 全屏暗色截图灯箱弹窗 -->
+  <div
+    id="lightbox-modal"
+    onclick="closeLightbox()"
+    class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 cursor-zoom-out"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Screenshot preview"
+  >
+    <button
+      type="button"
+      onclick="closeLightbox()"
+      class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-[16px] flex items-center justify-center transition cursor-pointer"
+      aria-label="Close preview"
+    >
+      ✕
+    </button>
+    <img
+      id="lightbox-image"
+      src=""
+      alt="PLAYBACK Fullscreen Screenshot"
+      onclick="event.stopPropagation()"
+      class="max-h-[90vh] max-w-[92vw] rounded-[28px] shadow-2xl object-contain cursor-default"
+    />
+  </div>
+
+  <!-- 复制邮箱轻提示 -->
+  <div
+    id="copy-toast"
+    class="fixed left-1/2 bottom-6 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#111111] text-white text-[12.5px] font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"
+  >
+    已复制 playback.app@outlook.com
+  </div>
+
+  <script>
+    const SHOTS = [
+      { id: 1, code: '01 / DAY' },
+      { id: 2, code: '02 / PLAY' },
+      { id: 3, code: '03 / TIMELINE' },
+      { id: 4, code: '04 / YEAR' },
+      { id: 5, code: '05 / KEYWORDS' },
+      { id: 6, code: '06 / WIDGET' },
+    ];
+
+    const I18N = {
+      zh: {
+        navInterfaces: '界面',
+        navTransfer: '母带转录',
+        navPrivacy: '隐私',
+        navSupport: '支持',
+        liveBadge: 'iOS v1.0 · 现已上线 App Store',
+        heroTitle: '回放你自己的生活。',
+        heroLead: '留一片没有压力的离线角落——想写什么都行，只留一张照片也行，不写也行。',
+        heroManifesto:
+          'PLAYBACK 以个人生活中的事件、文字和想法为核心。影像是事件的补充，而非产品的主体。关键词负责建立事件之间的联系，让用户能够从时间、主题和内容重新发现自己的生活。',
+        ctaDownload: '前往 App Store 免费下载',
+        ctaSubtext: '免费下载 · 无广告无订阅 · 现已上线中国大陆及全球 App Store',
+        showcaseTitle: '真机实拍，一套安静的生活回放秩序',
+        showcaseHint: '点按卡片或左右滑动切换，点击屏幕可放大查看',
+        s1Title: '单日 · 两步定格与轻记录',
+        s1Desc: '两步锁定今日底色（好 / 中 / 坏），支持纯文字、纯影像或图文记录，无打卡压力。',
+        s2Title: 'DV 放映 · 纯黑沉浸式回放',
+        s2Desc: '轻点红色播放键切入纯黑 DV 取景器，伴随复古时间码自动连播一卷记忆。',
+        s3Title: '时间轴 · W / M / T 推拉视角',
+        s3Desc: '一条事件只占一个时间位置，在季度、月度与单条三档间自由变焦与离线检索。',
+        s4Title: '年度 · 365 天气候网格',
+        s4Desc: '一屏俯瞰整年 365 格色温与 12 个月分布，不打分、不催促，只呈现实感。',
+        s5Title: '关键词 · 12 个月脉搏与线索',
+        s5Desc: '纯本机离线分词与线索发现，把反复提及的主题串成 12 个月红脉搏，零云端 AI。',
+        s6Title: '桌面小组件 · 4×2 交互记录',
+        s6Desc: '无需打开 App，在 iPhone 桌面两步定格今日状态，跨零点自动切换到新的一天。',
+        placeholderHint: '上传真机截图至仓库即可自动显示',
+        neutralKicker: 'EDITORIAL NOTE · 关于「中」',
+        moodGood: '好',
+        moodNeutral: '中',
+        moodBad: '坏',
+        neutralQuote:
+          '「中」不是坏一点的好，也不是好一点的坏，它就是它自己。随你怎么理解——可以是中等，可以是进行中，可以念作 zhòng，也可以念作 zhóng。',
+        transferKicker: 'TRANSFER · 母带转录',
+        transferTitle: '把散落在别处的旧记录，转录成 PLAYBACK 母带',
+        transferDesc:
+          '纯本地浏览器离线转换，零上传。目前支持将微博等外部备份打包为标准母带，传回 iPhone 即可通过「装入母带」无缝合并进你的时间轴。',
+        transferCta: '打开母带转录台 ↗',
+        transferNote: '建议电脑浏览器打开',
+        privacyTitle: '隐私政策',
+        privacyUpdated: '生效日期：2026 年 12 月 6 日',
+        privacyBannerTitle: '不收集任何数据（Data Not Collected）· 你的记忆永远只属于你的设备。',
+        privacyBannerBody:
+          'PLAYBACK 是一款 100% 本地离线运行的 iOS 应用。无云端服务器、无需账号、无第三方统计/广告 SDK，绝不收集、上传或共享你的任何个人数据。',
+        p1Title: '1. 纯本地存储与桌面小组件',
+        p1Body:
+          '每日状态、事件正文、影像、关键词及偏好设置均仅存于设备本地沙盒。4×2 桌面小组件仅通过 iOS 本地 App Group 容器与主应用同步，全程不经网络。',
+        p2Title: '2. 零数据收集与零第三方追踪',
+        p2Body:
+          '不收集个人身份信息、设备标识符、位置或使用遥测数据，且不包含任何第三方广告、行为统计或崩溃上报 SDK。',
+        p3Title: '3. 纯离线计算（无云端 AI 服务）',
+        p3Body:
+          '关键词联想、离线词典分词与线索发现均 100% 在本机完成。不提供云端 AI 生成或合成服务，绝不向外发送你的日记正文。',
+        p4Title: '4. 系统权限说明',
+        p4Body:
+          '相册权限（Photo Library）仅在你主动为事件选图时触发，仅读取所选照片并保存压缩副本至本机沙盒，绝不在后台扫描或上传相册。',
+        p5Title: '5. 数据导出、备份与彻底删除',
+        p5Body:
+          '随时可通过「封存母带 / 导出场记」导出完整备份或 Markdown。卸载 App 时 iOS 会清除本机沙盒数据，开发者不保留任何副本。',
+        p6Title: '6. 政策更新与联系',
+        p6Body:
+          '如政策有更新将在此页公布最新生效日期。若有隐私相关疑问，请发邮件至 playback.app@outlook.com 联系开发者。',
+        supportTitle: '技术支持与常见问题',
+        q1: '换手机或卸载重装前，如何完整备份与恢复我的记录？',
+        a1: '由于 PLAYBACK 坚持纯本地存储，更换设备或卸载前请轻点右上角「● PLAYING → 偏好设置 → 封存母带」，将标准母带文件保存到 iCloud 云盘或电脑。在新设备上使用「装入母带」即可合并恢复全部事件、状态、影像与关键词（不会覆盖新机已有记录）。',
+        q2: '为什么每日状态需要轻点两下，且锁定后无法修改？',
+        a2: '两步轻点用于避免误触；锁定后不可更改，是希望替你忠实留存那一天最真实的当下底色，减少事后反复纠结与修饰。当天随时可以继续新增多条事件文字与照片。',
+        q3: '4×2 桌面小组件记录后如何同步？跨零点会怎样变化？',
+        a3: '在小组件上两步确认今日状态后，数据会立即写入本机共享容器，下次打开主 App 自动同步。每日本地零点（00:00）一过，小组件自动切换到新的一天；未记录的昨天不会被自动填充。',
+        q4: '卸载 App 后还能找回未备份的数据吗？',
+        a4: '无法找回。因为我们不设云端服务器，也没有你的任何数据副本。建议养成定期「封存母带」或「导出场记（Markdown）」的习惯，把长期记忆稳妥留在自己手里。',
+        contactLabel: '需要帮助、Bug 反馈或使用建议？',
+        contactSub: '由独立开发者亲自维护，通常在 24–48 小时内回复。',
+        copyEmailBtn: '复制邮箱',
+        sendEmailBtn: '发送邮件',
+        copiedToast: '已复制 playback.app@outlook.com',
+        androidText: '目前仅支持 iOS，需要 Android 版本可留一封空邮件登记。',
+        androidBtn: '邮件登记候补 →',
+        footerNote: '所有事件仅保存于本机，不上传云端',
+        footerTransfer: '母带转录',
+        footerPrivacy: '隐私政策',
+      },
+      en: {
+        navInterfaces: 'Screens',
+        navTransfer: 'Transfer',
+        navPrivacy: 'Privacy',
+        navSupport: 'Support',
+        liveBadge: 'iOS v1.0 · Now on the App Store',
+        heroTitle: 'A quiet archive of your life.',
+        heroLead: 'A quiet, zero-pressure offline space—write a page, drop a photo, or leave a day blank.',
+        heroManifesto:
+          'PLAYBACK centers on the events, words, and thoughts of your personal life. Images supplement an event rather than define it. Keywords connect moments across time, letting you rediscover your own life through chronology, themes, and context.',
+        ctaDownload: 'Download Free on the App Store',
+        ctaSubtext: 'Free on iOS · No ads, no subscription · Available worldwide',
+        showcaseTitle: 'Real screens, one quiet archive',
+        showcaseHint: 'Tap a card or swipe the device to browse; click any screen to zoom',
+        s1Title: 'Day · Two-Tap Tone & Light Capture',
+        s1Desc: 'Lock today’s tone (GOOD / OK / BAD) in two taps; log text, photos, or nothing at all.',
+        s2Title: 'DV Playback · Pitch-Black Viewfinder',
+        s2Desc: 'Tap the red PLAY button to enter a pitch-black DV viewfinder and replay your memories.',
+        s3Title: 'Timeline · W / M / T Zoom',
+        s3Desc: 'One event occupies one slot in time—zoom across W, M, and T scales and search offline.',
+        s4Title: 'Year · 365-Day Climate Grid',
+        s4Desc: 'See your entire year across 365 tiles and 12 monthly bars—no scores, no streaks.',
+        s5Title: 'Keywords · 12-Month Pulse & Threads',
+        s5Desc: '100% on-device indexing connects recurring themes into 12-month red pulse threads—zero cloud AI.',
+        s6Title: 'Home Screen Widget · 4×2 Interactive',
+        s6Desc: 'Log today’s state in two taps right from your Home Screen, resetting cleanly at midnight.',
+        placeholderHint: 'Upload real screenshots to your repo to display automatically',
+        neutralKicker: 'EDITORIAL NOTE · ON「OK」',
+        moodGood: 'GOOD',
+        moodNeutral: 'OK',
+        moodBad: 'BAD',
+        neutralQuote:
+          '“OK” (中) isn’t a slightly worse good, nor a slightly better bad — it is entirely its own state. Read it however you like: moderate, in progress, or simply zhóng (“right on”).',
+        transferKicker: 'TRANSFER · TAPE TRANSFER',
+        transferTitle: 'Transfer past archives into a PLAYBACK Master Tape',
+        transferDesc:
+          '100% offline in your desktop browser with zero uploads. Convert external backups (such as Weibo archives) into a standard Master Tape and merge it via Load Master Tape on iPhone.',
+        transferCta: 'Open Tape Transfer ↗',
+        transferNote: 'DESKTOP RECOMMENDED',
+        privacyTitle: 'Privacy Policy',
+        privacyUpdated: 'Effective Date: December 6, 2026',
+        privacyBannerTitle: 'Data Not Collected · Your memories never leave your device.',
+        privacyBannerBody:
+          'PLAYBACK is a 100% offline, local-first iOS app. No cloud servers, no accounts, no third-party analytics or ad SDKs—we never collect, upload, or share your personal data.',
+        p1Title: '1. Local Sandbox & Home Screen Widget',
+        p1Body:
+          'Daily states, entries, photos, keywords, and preferences stay exclusively in your device’s private sandbox. The 4×2 widget syncs locally via iOS App Groups with zero network access.',
+        p2Title: '2. Zero Data Collection & Tracking',
+        p2Body:
+          'We do not collect personally identifiable information, device IDs, location, or telemetry, and include no third-party ad, analytics, or crash-tracking SDKs.',
+        p3Title: '3. On-Device Processing (No Cloud AI)',
+        p3Body:
+          'Keyword suggestions, dictionary segmentation, and thread discovery run 100% offline on your iPhone. No cloud generative AI services are used.',
+        p4Title: '4. Device Permissions',
+        p4Body:
+          'Photo Library access is requested only when you explicitly attach photos. PLAYBACK reads only the selected images and saves compressed copies inside your local sandbox.',
+        p5Title: '5. Export, Backup & Deletion',
+        p5Body:
+          'Export a full Master Tape backup or Markdown log anytime. Uninstalling PLAYBACK lets iOS permanently clear local sandbox data; we retain zero copies.',
+        p6Title: '6. Updates & Contact',
+        p6Body:
+          'Any future revisions will be posted here with an updated effective date. For privacy inquiries, email the developer at playback.app@outlook.com.',
+        supportTitle: 'Support & FAQ',
+        q1: 'How do I back up and restore my archive before switching iPhones?',
+        a1: 'Because PLAYBACK is strictly local, tap "● PLAYING → Preferences → Eject Master Tape" to save a backup to iCloud Drive or your computer. Use "Load Master Tape" on a new device to merge and restore everything without overwriting newer local records.',
+        q2: 'Why does the daily state require two taps and stay locked?',
+        a2: 'Two taps prevent accidental touches, while locking preserves the honest tone of that day without later overthinking. You can always add as many text or photo entries to the same day as you wish.',
+        q3: 'How does the 4×2 Home Screen widget sync and reset at midnight?',
+        a3: 'Confirming a state writes immediately to on-device shared storage and syncs automatically the next time you open PLAYBACK. At local midnight (00:00), the widget advances to the new day cleanly without auto-filling missed days.',
+        q4: 'Can deleted data be recovered if I uninstall without a backup?',
+        a4: 'No. Because we run no servers and keep no copies of your memories, please back up periodically via Master Tape or Markdown Log so your archive stays safely in your hands.',
+        contactLabel: 'Need help, found a bug, or have feedback?',
+        contactSub: 'Maintained directly by an independent developer. Typical reply within 24–48 hours.',
+        copyEmailBtn: 'Copy Email',
+        sendEmailBtn: 'Send Email',
+        copiedToast: 'Copied playback.app@outlook.com',
+        androidText: 'Currently iOS only. Want Android? Send a quick email to join the waitlist.',
+        androidBtn: 'Join Waitlist →',
+        footerNote: 'All entries and photos remain strictly on your device.',
+        footerTransfer: 'Tape Transfer',
+        footerPrivacy: 'Privacy',
+      },
+    };
+
+    const state = {
+      lang: (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en',
+      activeShot: 1,
+      loadedSrc: null,
+      loadToken: 0,
+    };
+
+    function getCandidateUrls(lang, n) {
+      if (lang === 'en') {
+        return [
+          `screenshots/en-${n}.jpg`,
+          `screenshots/en-${n}.PNG`,
+          `screenshots/en-${n}.jpeg`,
+          `screenshots/en-${n}.webp`,
+          `screenshots/zh-${n}.jpg`,
+          `screenshots/zh-${n}.PNG`,
+        ];
+      }
+      return [
+        `screenshots/zh-${n}.jpg`,
+        `screenshots/zh-${n}.PNG`,
+        `screenshots/zh-${n}.jpeg`,
+        `screenshots/zh-${n}.webp`,
+      ];
+    }
+
+    function loadShotImage(n) {
+      const token = ++state.loadToken;
+      state.loadedSrc = null;
+
+      const imgEl = document.getElementById('shot-image');
+      const placeholderEl = document.getElementById('shot-placeholder');
+      const codeEl = document.getElementById('placeholder-code');
+      const pathEl = document.getElementById('placeholder-path');
+      const shotMeta = SHOTS[n - 1];
+
+      imgEl.classList.add('opacity-0');
+      const candidates = getCandidateUrls(state.lang, n);
+      let idx = 0;
+
+      function tryNext() {
+        if (token !== state.loadToken) return;
+        if (idx >= candidates.length) {
+          imgEl.removeAttribute('src');
+          imgEl.classList.add('hidden');
+          codeEl.textContent = shotMeta.code;
+          pathEl.textContent =
+            state.lang === 'en'
+              ? `screenshots/en-${n}.jpg (.PNG)`
+              : `screenshots/zh-${n}.jpg (.PNG)`;
+          placeholderEl.classList.remove('hidden');
+          return;
+        }
+
+        const url = candidates[idx++];
+        const probe = new Image();
+        probe.onload = () => {
+          if (token !== state.loadToken) return;
+          state.loadedSrc = url;
+          placeholderEl.classList.add('hidden');
+          imgEl.classList.remove('hidden');
+          imgEl.src = url;
+          requestAnimationFrame(() => {
+            if (token === state.loadToken) {
+              imgEl.classList.remove('opacity-0');
+            }
+          });
+        };
+        probe.onerror = tryNext;
+        probe.src = url;
+      }
+
+      tryNext();
+    }
+
+    function selectShot(n) {
+      state.activeShot = n;
+
+      SHOTS.forEach((s) => {
+        const card = document.getElementById(`shot-card-${s.id}`);
+        if (!card) return;
+        const codeSpan = card.querySelector('.shot-code');
+        const active = s.id === n;
+        card.className = active
+          ? 'shot-card w-full text-left p-3.5 sm:p-4 rounded-2xl border border-[#111111] bg-[#F6F7F8] shadow-sm transition-all cursor-pointer'
+          : 'shot-card w-full text-left p-3.5 sm:p-4 rounded-2xl border border-[#EAECEF] bg-white hover:border-[#D4D4D8] transition-all cursor-pointer';
+        if (codeSpan) {
+          codeSpan.style.color = active ? '#E32636' : '#71717A';
+        }
+      });
+
+      document.getElementById('shot-counter').textContent = `0${n} / 0${SHOTS.length}`;
+      const dotsEl = document.getElementById('shot-dots');
+      dotsEl.innerHTML = SHOTS.map(
+        (s) => `
+          <button
+            type="button"
+            onclick="selectShot(${s.id})"
+            aria-label="Go to screenshot ${s.id}"
+            class="h-1.5 rounded-full transition-all cursor-pointer ${
+              s.id === n ? 'w-5 bg-[#E32636]' : 'w-1.5 bg-[#D4D4D8] hover:bg-[#A1A1AA]'
+            }"
+          ></button>
+        `
+      ).join('');
+
+      loadShotImage(n);
+    }
+
+    function stepShot(delta) {
+      const next = ((state.activeShot - 1 + delta + SHOTS.length) % SHOTS.length) + 1;
+      selectShot(next);
+    }
+
+    function openLightbox() {
+      if (!state.loadedSrc) return;
+      const modal = document.getElementById('lightbox-modal');
+      const img = document.getElementById('lightbox-image');
+      img.src = state.loadedSrc;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    (function initTouchSwipe() {
+      const frame = document.getElementById('phone-frame');
+      let startX = 0;
+      let startY = 0;
+
+      frame.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      frame.addEventListener('touchend', (e) => {
+        if (!e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          stepShot(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    })();
+
+    function applyLang(lang) {
+      state.lang = lang;
+      const dict = I18N[lang];
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.title =
+        lang === 'zh'
+          ? 'PLAYBACK — 私人生活档案与记忆放映'
+          : 'PLAYBACK — A Quiet Archive of Your Life';
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.getElementById('lang-toggle').textContent = lang === 'zh' ? 'EN' : '中文';
+      loadShotImage(state.activeShot);
+    }
+
+    let toastTimer = null;
+    function copySupportEmail() {
+      const email = 'playback.app@outlook.com';
+      const textarea = document.createElement('textarea');
+      textarea.value = email;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(textarea);
+
+      const toast = document.getElementById('copy-toast');
+      toast.textContent = I18N[state.lang].copiedToast;
+      toast.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2200);
+    }
+
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+      applyLang(state.lang === 'zh' ? 'en' : 'zh');
+    });
+
+    selectShot(1);
+    applyLang(state.lang);
+  </script>
+</body>
+</html>
